@@ -1,0 +1,412 @@
+[
+  {
+    "id": "tab_iot_sim",
+    "type": "tab",
+    "label": "Simulasi ESP32 IoT",
+    "disabled": false,
+    "info": "Simulasi ESP32, DHT22, relay dan PWM tanpa perangkat keras."
+  },
+  {
+    "id": "mqtt_local",
+    "type": "mqtt-broker",
+    "name": "Mosquitto Lokal",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": ""
+  },
+  {
+    "id": "ui_tab_iot",
+    "type": "ui_tab",
+    "name": "Dashboard IoT",
+    "icon": "dashboard",
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "ui_group_iot",
+    "type": "ui_group",
+    "name": "Monitoring & Kontrol",
+    "tab": "ui_tab_iot",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "inject_temp",
+    "type": "inject",
+    "z": "tab_iot_sim",
+    "name": "Simulasi DHT22 (3 detik)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "3",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "iot/2410010477/sensor/suhu",
+    "payload": "",
+    "payloadType": "date",
+    "x": 180,
+    "y": 100,
+    "wires": [
+      [
+        "function_temp"
+      ]
+    ]
+  },
+  {
+    "id": "function_temp",
+    "type": "function",
+    "z": "tab_iot_sim",
+    "name": "Simulasi Sensor Suhu",
+    "func": "// Simulasi pembacaan DHT22: suhu virtual 25-35 C\nlet suhu = 25 + Math.random() * 10;\nmsg.topic = \"iot/2410010477/sensor/suhu\";\nmsg.payload = Number(suhu.toFixed(2));\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 100,
+    "wires": [
+      [
+        "mqtt_out_temp",
+        "debug_temp",
+        "ui_gauge_temp"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_out_temp",
+    "type": "mqtt out",
+    "z": "tab_iot_sim",
+    "name": "Kirim Suhu MQTT",
+    "topic": "iot/2410010477/sensor/suhu",
+    "qos": "0",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_local",
+    "x": 700,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "debug_temp",
+    "type": "debug",
+    "z": "tab_iot_sim",
+    "name": "Debug Suhu",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 690,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "mqtt_in_temp",
+    "type": "mqtt in",
+    "z": "tab_iot_sim",
+    "name": "Terima Suhu MQTT",
+    "topic": "iot/2410010477/sensor/suhu",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 180,
+    "y": 240,
+    "wires": [
+      [
+        "function_number_temp"
+      ]
+    ]
+  },
+  {
+    "id": "function_number_temp",
+    "type": "function",
+    "z": "tab_iot_sim",
+    "name": "Konversi Suhu ke Angka",
+    "func": "msg.payload = Number(msg.payload);\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 240,
+    "wires": [
+      [
+        "ui_gauge_temp"
+      ]
+    ]
+  },
+  {
+    "id": "ui_gauge_temp",
+    "type": "ui_gauge",
+    "z": "tab_iot_sim",
+    "name": "Gauge Suhu",
+    "group": "ui_group_iot",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "Suhu",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": "60",
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "30",
+    "seg2": "45",
+    "className": "",
+    "x": 700,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "ui_switch_relay",
+    "type": "ui_switch",
+    "z": "tab_iot_sim",
+    "name": "Kontrol Relay Virtual",
+    "label": "Relay Virtual",
+    "tooltip": "Kontrol relay simulasi",
+    "group": "ui_group_iot",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "decouple": "false",
+    "topic": "iot/2410010477/aktuator/relay",
+    "style": "",
+    "onvalue": "ON",
+    "onvalueType": "str",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "OFF",
+    "offvalueType": "str",
+    "officon": "",
+    "offcolor": "",
+    "animate": false,
+    "className": "",
+    "x": 190,
+    "y": 340,
+    "wires": [
+      [
+        "mqtt_out_relay",
+        "debug_relay"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_out_relay",
+    "type": "mqtt out",
+    "z": "tab_iot_sim",
+    "name": "Kirim Perintah Relay",
+    "topic": "iot/2410010477/aktuator/relay",
+    "qos": "0",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_local",
+    "x": 470,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "debug_relay",
+    "type": "debug",
+    "z": "tab_iot_sim",
+    "name": "Debug Relay",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 460,
+    "y": 390,
+    "wires": []
+  },
+  {
+    "id": "ui_slider_pwm",
+    "type": "ui_slider",
+    "z": "tab_iot_sim",
+    "name": "Kecerahan LED Virtual",
+    "label": "Kecerahan LED (PWM)",
+    "tooltip": "Nilai 0-255",
+    "group": "ui_group_iot",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "passthru": true,
+    "outs": "end",
+    "topic": "iot/2410010477/aktuator/pwm",
+    "min": 0,
+    "max": "255",
+    "step": 1,
+    "className": "",
+    "x": 200,
+    "y": 470,
+    "wires": [
+      [
+        "mqtt_out_pwm",
+        "debug_pwm"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_out_pwm",
+    "type": "mqtt out",
+    "z": "tab_iot_sim",
+    "name": "Kirim PWM MQTT",
+    "topic": "iot/2410010477/aktuator/pwm",
+    "qos": "0",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_local",
+    "x": 470,
+    "y": 470,
+    "wires": []
+  },
+  {
+    "id": "debug_pwm",
+    "type": "debug",
+    "z": "tab_iot_sim",
+    "name": "Debug PWM",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 460,
+    "y": 520,
+    "wires": []
+  },
+  {
+    "id": "mqtt_in_relay",
+    "type": "mqtt in",
+    "z": "tab_iot_sim",
+    "name": "Simulasi Penerima Relay",
+    "topic": "iot/2410010477/aktuator/relay",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 190,
+    "y": 600,
+    "wires": [
+      [
+        "debug_rx_relay"
+      ]
+    ]
+  },
+  {
+    "id": "debug_rx_relay",
+    "type": "debug",
+    "z": "tab_iot_sim",
+    "name": "Status Relay Virtual",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 470,
+    "y": 600,
+    "wires": []
+  },
+  {
+    "id": "mqtt_in_pwm",
+    "type": "mqtt in",
+    "z": "tab_iot_sim",
+    "name": "Simulasi Penerima PWM",
+    "topic": "iot/2410010477/aktuator/pwm",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 190,
+    "y": 680,
+    "wires": [
+      [
+        "debug_rx_pwm"
+      ]
+    ]
+  },
+  {
+    "id": "debug_rx_pwm",
+    "type": "debug",
+    "z": "tab_iot_sim",
+    "name": "Nilai PWM Virtual",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 470,
+    "y": 680,
+    "wires": []
+  }
+]
